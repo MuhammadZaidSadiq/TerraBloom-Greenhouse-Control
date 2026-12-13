@@ -1,0 +1,15 @@
+.env
+monitoring/.env
+security/.env
+*.db
+__pycache__/
+.pytest_cache/
+.venv/
+.venv-selenium/
+terraform.tfstate
+terraform.tfstate.backup
+.terraform/
+terraform/terraform.tfvars
+*.pem
+security/reports/
+selenium-*.png
