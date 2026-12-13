@@ -55,10 +55,24 @@ def init_db():
                     id INT AUTO_INCREMENT PRIMARY KEY, name VARCHAR(120) NOT NULL, crop VARCHAR(120) NOT NULL,
                     location VARCHAR(120) NOT NULL, grower VARCHAR(120) NOT NULL, moisture INT NOT NULL,
                     temperature DECIMAL(5,1) NOT NULL, status VARCHAR(40) NOT NULL, priority VARCHAR(40) NOT NULL)""")
+            # Two Gunicorn workers can start together. Remove any seed duplicates
+            # from an earlier race, then enforce one row per zone name.
+            if USE_SQLITE:
+                execute("DELETE FROM zones WHERE id NOT IN (SELECT MIN(id) FROM zones GROUP BY name)")
+                execute("CREATE UNIQUE INDEX IF NOT EXISTS uq_zones_name ON zones(name)")
+            else:
+                execute("""DELETE z1 FROM zones z1
+                           JOIN zones z2 ON z1.name = z2.name AND z1.id > z2.id""")
+                indexes, _ = execute(
+                    "SELECT INDEX_NAME FROM information_schema.STATISTICS WHERE TABLE_SCHEMA=DATABASE() AND TABLE_NAME='zones' AND INDEX_NAME='uq_zones_name'",
+                    fetch=True)
+                if not indexes:
+                    execute("CREATE UNIQUE INDEX uq_zones_name ON zones(name)")
             rows, _ = execute("SELECT COUNT(*) AS total FROM zones", fetch=True)
             if rows[0]["total"] == 0:
+                verb = "INSERT OR IGNORE" if USE_SQLITE else "INSERT IGNORE"
                 for item in SEED:
-                    execute("INSERT INTO zones (name,crop,location,grower,moisture,temperature,status,priority) VALUES (%s,%s,%s,%s,%s,%s,%s,%s)", item)
+                    execute(f"{verb} INTO zones (name,crop,location,grower,moisture,temperature,status,priority) VALUES (%s,%s,%s,%s,%s,%s,%s,%s)", item)
             return
         except Exception:
             if attempt == 29:
