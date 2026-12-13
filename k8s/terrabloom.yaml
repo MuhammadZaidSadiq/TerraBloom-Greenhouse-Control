@@ -14,6 +14,7 @@ metadata:
   name: terrabloom-db
 spec:
   replicas: 1
+  strategy: {type: Recreate}
   selector: {matchLabels: {app: terrabloom-db}}
   template:
     metadata: {labels: {app: terrabloom-db}}
@@ -38,7 +39,7 @@ spec:
             limits: {cpu: "1", memory: "1Gi"}
           securityContext:
             allowPrivilegeEscalation: false
-            capabilities: {drop: ["ALL"], add: ["CHOWN", "SETGID", "SETUID"]}
+            capabilities: {drop: ["ALL"], add: ["CHOWN", "DAC_OVERRIDE", "FOWNER", "SETGID", "SETUID"]}
       volumes:
         - name: data
           persistentVolumeClaim: {claimName: terrabloom-db-data}
@@ -82,6 +83,10 @@ spec:
             allowPrivilegeEscalation: false
             readOnlyRootFilesystem: true
             capabilities: {drop: ["ALL"]}
+          volumeMounts:
+            - {name: tmp, mountPath: /tmp}
+      volumes:
+        - {name: tmp, emptyDir: {}}
 ---
 apiVersion: v1
 kind: Service
