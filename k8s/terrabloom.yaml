@@ -1,0 +1,130 @@
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: terrabloom-db-data
+spec:
+  accessModes: [ReadWriteOnce]
+  resources:
+    requests:
+      storage: 5Gi
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: terrabloom-db
+spec:
+  replicas: 1
+  selector: {matchLabels: {app: terrabloom-db}}
+  template:
+    metadata: {labels: {app: terrabloom-db}}
+    spec:
+      containers:
+        - name: mysql
+          image: mysql:8.4
+          ports: [{containerPort: 3306}]
+          envFrom: [{secretRef: {name: terrabloom-db-secret}}]
+          env:
+            - name: MYSQL_DATABASE
+              value: terrabloom
+            - name: MYSQL_USER
+              value: terrabloom
+          volumeMounts: [{name: data, mountPath: /var/lib/mysql}]
+          readinessProbe:
+            exec: {command: ["mysqladmin", "ping", "-h", "localhost"]}
+            initialDelaySeconds: 15
+            periodSeconds: 5
+          resources:
+            requests: {cpu: "250m", memory: "512Mi"}
+            limits: {cpu: "1", memory: "1Gi"}
+          securityContext:
+            allowPrivilegeEscalation: false
+            capabilities: {drop: ["ALL"]}
+      volumes:
+        - name: data
+          persistentVolumeClaim: {claimName: terrabloom-db-data}
+---
+apiVersion: v1
+kind: Service
+metadata: {name: db}
+spec:
+  selector: {app: terrabloom-db}
+  ports: [{port: 3306, targetPort: 3306}]
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata: {name: terrabloom-backend}
+spec:
+  replicas: 2
+  selector: {matchLabels: {app: terrabloom-backend}}
+  template:
+    metadata: {labels: {app: terrabloom-backend}}
+    spec:
+      imagePullSecrets: [{name: ecr-registry-secret}]
+      containers:
+        - name: backend
+          image: __ECR_REGISTRY__/terrabloom-backend:latest
+          imagePullPolicy: Always
+          ports: [{containerPort: 5000}]
+          env:
+            - {name: DB_HOST, value: db}
+            - {name: DB_NAME, value: terrabloom}
+            - {name: DB_USER, value: terrabloom}
+            - name: DB_PASSWORD
+              valueFrom: {secretKeyRef: {name: terrabloom-db-secret, key: DB_PASSWORD}}
+          readinessProbe: {httpGet: {path: /api/health, port: 5000}, initialDelaySeconds: 5, periodSeconds: 5}
+          livenessProbe: {httpGet: {path: /api/health, port: 5000}, initialDelaySeconds: 20, periodSeconds: 10}
+          resources:
+            requests: {cpu: "100m", memory: "128Mi"}
+            limits: {cpu: "500m", memory: "512Mi"}
+          securityContext:
+            runAsNonRoot: true
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities: {drop: ["ALL"]}
+---
+apiVersion: v1
+kind: Service
+metadata: {name: backend}
+spec:
+  selector: {app: terrabloom-backend}
+  ports: [{port: 5000, targetPort: 5000}]
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata: {name: terrabloom-frontend}
+spec:
+  replicas: 2
+  selector: {matchLabels: {app: terrabloom-frontend}}
+  template:
+    metadata: {labels: {app: terrabloom-frontend}}
+    spec:
+      imagePullSecrets: [{name: ecr-registry-secret}]
+      containers:
+        - name: frontend
+          image: __ECR_REGISTRY__/terrabloom-frontend:latest
+          imagePullPolicy: Always
+          ports: [{containerPort: 8080}]
+          readinessProbe: {httpGet: {path: /, port: 8080}, initialDelaySeconds: 3, periodSeconds: 5}
+          livenessProbe: {httpGet: {path: /, port: 8080}, initialDelaySeconds: 15, periodSeconds: 10}
+          resources:
+            requests: {cpu: "50m", memory: "64Mi"}
+            limits: {cpu: "250m", memory: "256Mi"}
+          securityContext:
+            runAsNonRoot: true
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities: {drop: ["ALL"]}
+          volumeMounts:
+            - {name: tmp, mountPath: /tmp}
+            - {name: cache, mountPath: /var/cache/nginx}
+      volumes:
+        - {name: tmp, emptyDir: {}}
+        - {name: cache, emptyDir: {}}
+---
+apiVersion: v1
+kind: Service
+metadata: {name: terrabloom-frontend}
+spec:
+  type: NodePort
+  selector: {app: terrabloom-frontend}
+  ports: [{port: 80, targetPort: 8080, nodePort: 30080}]

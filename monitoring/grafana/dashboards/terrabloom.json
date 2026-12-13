@@ -1,0 +1,15 @@
+{
+  "title": "TerraBloom Greenhouse Control",
+  "uid": "terrabloom-main",
+  "schemaVersion": 39,
+  "version": 1,
+  "refresh": "15s",
+  "panels": [
+    {"type":"stat","title":"TerraBloom App Up","gridPos":{"x":0,"y":0,"w":6,"h":6},"datasource":{"type":"prometheus","uid":"prometheus"},"targets":[{"expr":"terrabloom_app_up","legendFormat":"{{job}}"}]},
+    {"type":"stat","title":"Total Zones","gridPos":{"x":6,"y":0,"w":6,"h":6},"datasource":{"type":"prometheus","uid":"prometheus"},"targets":[{"expr":"sum by (job) (terrabloom_zones_total)","legendFormat":"{{job}}"}]},
+    {"type":"timeseries","title":"Zones by Status","gridPos":{"x":12,"y":0,"w":12,"h":6},"datasource":{"type":"prometheus","uid":"prometheus"},"targets":[{"expr":"terrabloom_zones_total","legendFormat":"{{job}} - {{status}}"}]},
+    {"type":"timeseries","title":"EC2 CPU Usage %","gridPos":{"x":0,"y":6,"w":8,"h":7},"datasource":{"type":"prometheus","uid":"prometheus"},"targets":[{"expr":"100 - (avg(rate(node_cpu_seconds_total{mode=\"idle\"}[5m])) * 100)","legendFormat":"CPU"}]},
+    {"type":"timeseries","title":"EC2 Memory Usage %","gridPos":{"x":8,"y":6,"w":8,"h":7},"datasource":{"type":"prometheus","uid":"prometheus"},"targets":[{"expr":"100 * (1 - (node_memory_MemAvailable_bytes / node_memory_MemTotal_bytes))","legendFormat":"Memory"}]},
+    {"type":"stat","title":"Prometheus Targets Up","gridPos":{"x":16,"y":6,"w":8,"h":7},"datasource":{"type":"prometheus","uid":"prometheus"},"targets":[{"expr":"sum(up)","legendFormat":"Targets"}]}
+  ]
+}

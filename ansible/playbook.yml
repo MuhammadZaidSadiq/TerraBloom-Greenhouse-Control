@@ -1,0 +1,54 @@
+- name: Configure and verify TerraBloom server
+  hosts: terrabloom
+  become: true
+  tasks:
+    - name: Update APT cache
+      ansible.builtin.apt:
+        update_cache: true
+        cache_valid_time: 3600
+    - name: Install basic tools
+      ansible.builtin.apt:
+        name: [git, curl, unzip, ca-certificates]
+        state: present
+    - name: Ensure Docker is running
+      ansible.builtin.service: {name: docker, state: started, enabled: true}
+    - name: Ensure Jenkins is running
+      ansible.builtin.service: {name: jenkins, state: started, enabled: true}
+    - name: Ensure users can use Docker
+      ansible.builtin.user: {name: "{{ item }}", groups: docker, append: true}
+      loop: [ubuntu, jenkins]
+    - name: Create application directory
+      ansible.builtin.file: {path: /opt/terrabloom, state: directory, mode: "0755"}
+    - name: Verify Docker Compose application
+      ansible.builtin.uri:
+        url: http://127.0.0.1/api/health
+        return_content: true
+      register: compose_health
+      retries: 10
+      delay: 3
+      until: compose_health.status == 200
+    - name: Assert Compose health
+      ansible.builtin.assert:
+        that:
+          - compose_health.json.status == "healthy"
+          - compose_health.json.database == "connected"
+    - name: Verify Kubernetes application
+      ansible.builtin.uri:
+        url: http://127.0.0.1:30080/api/health
+        return_content: true
+      register: k8s_health
+      retries: 10
+      delay: 3
+      until: k8s_health.status == 200
+    - name: Assert Kubernetes health
+      ansible.builtin.assert:
+        that:
+          - k8s_health.json.status == "healthy"
+          - k8s_health.json.database == "connected"
+    - name: Show Kubernetes nodes
+      ansible.builtin.command: kubectl get nodes
+      become: false
+      register: nodes
+      changed_when: false
+    - name: Display nodes
+      ansible.builtin.debug: {var: nodes.stdout_lines}

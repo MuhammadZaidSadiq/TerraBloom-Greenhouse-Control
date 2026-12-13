@@ -1,0 +1,3 @@
+aws_region    = "ap-southeast-2"
+instance_id   = "i-REPLACE_WITH_NEW_INSTANCE_ID"
+iam_role_name = "TerraBloom-EC2-ECR-Role"

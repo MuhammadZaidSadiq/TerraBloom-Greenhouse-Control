@@ -1,0 +1,24 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>TerraBloom Greenhouse Control</title><link rel="stylesheet" href="styles.css"></head>
+<body><header><div><p class="eyebrow">SMART GREENHOUSE OPERATIONS</p><h1>TerraBloom Greenhouse Control</h1>
+<p>Monitor growing zones, soil moisture, temperature and watering priorities from one dashboard.</p></div>
+<div id="health" class="health">Checking backend…</div></header>
+<main><section class="stats">
+<article><span>Total Zones</span><strong id="total">0</strong></article>
+<article><span>Healthy</span><strong id="healthy">0</strong></article>
+<article><span>Needs Water</span><strong id="needsWater">0</strong></article>
+<article><span>Critical</span><strong id="critical">0</strong></article>
+<article><span>Average Moisture</span><strong id="averageMoisture">0%</strong></article></section>
+<section class="layout"><form id="zoneForm"><h2>Add Growing Zone</h2>
+<label>Zone name<input name="name" required placeholder="Tomato Bay B"></label>
+<label>Crop<input name="crop" required placeholder="Tomatoes"></label>
+<label>Location<input name="location" required placeholder="North Wing"></label>
+<label>Grower<input name="grower" required placeholder="Grower name"></label>
+<label>Soil moisture (%)<input name="moisture" type="number" min="0" max="100" value="55"></label>
+<label>Temperature (°C)<input name="temperature" type="number" step="0.1" value="23.5"></label>
+<label>Priority<select name="priority"><option>Low</option><option selected>Medium</option><option>High</option><option>Critical</option></select></label>
+<button>Add Zone</button><p id="message"></p></form>
+<section class="panel"><div class="toolbar"><h2>Growing Zones</h2><input id="search" placeholder="Search zones, crops or growers"></div>
+<div id="zoneGrid" class="grid"></div></section></section></main>
+<script src="app.js"></script></body></html>

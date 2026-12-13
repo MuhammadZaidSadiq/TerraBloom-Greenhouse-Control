@@ -1,0 +1,13 @@
+CREATE DATABASE IF NOT EXISTS terrabloom;
+USE terrabloom;
+CREATE TABLE IF NOT EXISTS zones (
+  id INT AUTO_INCREMENT PRIMARY KEY,
+  name VARCHAR(120) NOT NULL,
+  crop VARCHAR(120) NOT NULL,
+  location VARCHAR(120) NOT NULL,
+  grower VARCHAR(120) NOT NULL,
+  moisture INT NOT NULL,
+  temperature DECIMAL(5,1) NOT NULL,
+  status VARCHAR(40) NOT NULL,
+  priority VARCHAR(40) NOT NULL
+);
