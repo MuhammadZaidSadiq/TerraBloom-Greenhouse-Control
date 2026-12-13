@@ -38,7 +38,7 @@ spec:
             limits: {cpu: "1", memory: "1Gi"}
           securityContext:
             allowPrivilegeEscalation: false
-            capabilities: {drop: ["ALL"]}
+            capabilities: {drop: ["ALL"], add: ["CHOWN", "SETGID", "SETUID"]}
       volumes:
         - name: data
           persistentVolumeClaim: {claimName: terrabloom-db-data}
@@ -78,6 +78,7 @@ spec:
             limits: {cpu: "500m", memory: "512Mi"}
           securityContext:
             runAsNonRoot: true
+            runAsUser: 10001
             allowPrivilegeEscalation: false
             readOnlyRootFilesystem: true
             capabilities: {drop: ["ALL"]}
