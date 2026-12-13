@@ -4,7 +4,7 @@ cd "$(dirname "$0")/.."
 REGION=${AWS_REGION:-ap-southeast-2}
 ACCOUNT_ID=$(aws sts get-caller-identity --query Account --output text)
 REGISTRY="$ACCOUNT_ID.dkr.ecr.$REGION.amazonaws.com"
-minikube status >/dev/null 2>&1 || minikube start --driver=docker --cpus=4 --memory=8192 --disk-size=20g
+minikube status >/dev/null 2>&1 || minikube start --driver=docker --cpus=2 --memory=4096 --disk-size=20g
 kubectl create secret generic terrabloom-db-secret --from-env-file=/etc/terrabloom.env --dry-run=client -o yaml | kubectl apply -f -
 # ECR passwords expire, so refresh this secret every deployment.
 kubectl delete secret ecr-registry-secret --ignore-not-found
