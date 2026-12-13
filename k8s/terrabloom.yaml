@@ -72,8 +72,8 @@ spec:
             - {name: DB_USER, value: terrabloom}
             - name: DB_PASSWORD
               valueFrom: {secretKeyRef: {name: terrabloom-db-secret, key: DB_PASSWORD}}
-          readinessProbe: {httpGet: {path: /api/health, port: 5000}, initialDelaySeconds: 5, periodSeconds: 5}
-          livenessProbe: {httpGet: {path: /api/health, port: 5000}, initialDelaySeconds: 20, periodSeconds: 10}
+          readinessProbe: {httpGet: {path: /api/health, port: 5000}, initialDelaySeconds: 10, periodSeconds: 5, failureThreshold: 24}
+          livenessProbe: {httpGet: {path: /api/health, port: 5000}, initialDelaySeconds: 120, periodSeconds: 10, failureThreshold: 6}
           resources:
             requests: {cpu: "100m", memory: "128Mi"}
             limits: {cpu: "500m", memory: "512Mi"}
