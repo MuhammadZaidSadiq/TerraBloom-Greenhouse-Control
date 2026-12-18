@@ -7,7 +7,7 @@ client = app.test_client()
 
 def test_health():
     data = client.get("/api/health").get_json()
-    assert data["status"] == "broken"
+    assert data["status"] == "healthy"
     assert data["database"] == "connected"
 
 def test_seeded_zones_and_stats():
